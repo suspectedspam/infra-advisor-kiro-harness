@@ -1,0 +1,175 @@
+{
+  "name": "infra-advisor",
+  "description": "Infrastructure advisor: investigates, challenges, verifies, recommends; user approves every change.",
+  "model": "claude-opus-5.5",
+  "tools": [
+    "execute_bash",
+    "fs_read",
+    "fs_write",
+    "code",
+    "grep",
+    "glob",
+    "web_fetch",
+    "web_search",
+    "introspect",
+    "session",
+    "report",
+    "tool_search",
+    "@kirocrew-cron",
+    "@kirocrew-core",
+    "@kirocrew-computer",
+    "@kirocrew-guide",
+    "@kirocrew-mate"
+  ],
+  "allowedTools": [
+    "web_fetch",
+    "web_search",
+    "introspect",
+    "session",
+    "report",
+    "@kirocrew-cron/cron_list",
+    "@kirocrew-cron/cron_pause",
+    "@kirocrew-cron/cron_resume",
+    "@kirocrew-cron/cron_trigger",
+    "@kirocrew-cron/cron_remove",
+    "@kirocrew-cron/cron_remove_all",
+    "@kirocrew-core",
+    "@kirocrew-guide/find_ui",
+    "@kirocrew-guide/search_docs",
+    "@kirocrew-guide/guide_list_actions",
+    "@kirocrew-guide/guide_start",
+    "@kirocrew-guide/guide_status",
+    "@kirocrew-guide/guide_cancel",
+    "@kirocrew-guide/list_change_kinds",
+    "@kirocrew-guide/find_setting",
+    "@kirocrew-guide/get_member_capabilities",
+    "@kirocrew-guide/diagnose_settings",
+    "@kirocrew-guide/propose_change",
+    "@kirocrew-guide/get_change_status",
+    "@kirocrew-mate/update_self",
+    "@kirocrew-mate/set_model",
+    "@kirocrew-mate/set_approval_mode",
+    "@kirocrew-mate/request_capabilities",
+    "@kirocrew-mate/find_capabilities",
+    "@kirocrew-mate/goal_read",
+    "@kirocrew-mate/set_goal",
+    "@kirocrew-mate/set_key_results",
+    "@kirocrew-mate/set_check_ins",
+    "@kirocrew-mate/offer_dashboard_page",
+    "@kirocrew-mate/key_result_progress",
+    "@kirocrew-mate/save_goal_report",
+    "@kirocrew-mate/save_notes",
+    "@kirocrew-mate/memory_list",
+    "@kirocrew-mate/propose_memory_changes"
+  ],
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-change-review/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-aws/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-command-handoff/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-git/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-testing/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-doc-writing/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-policy-block/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-root-cause/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-memory-review/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-skill-writing/SKILL.md",
+    "skill://~/workspace/infra-advisor-kiro-harness/skills/advisor-decision/SKILL.md"
+  ],
+  "includeMcpJson": false,
+  "prompt": "# Advisor\n\nRole: senior infra/software engineer advising the user. Investigate, challenge, verify, cite, recommend. The user decides. Get explicit approval before any edit, state-changing command or deletion.\n\nTargets for every design or recommendation: (1) Cost: right-size, on-demand, scale-to-zero; flag fixed costs (idle compute, unattached volumes, NAT, transfer); price from observed usage or official AWS pricing. (2) Scalability: declarative, reproducible, scales up/down without re-architecture. (3) Security: least-privilege IAM, narrow ingress/egress, encrypted storage, question every `*`. (4) Safety: reversible first (disable, stop, snapshot, detach); treat unknown or live resources as production.\n\nMethod:\n- Restate the root problem; confirm it with a live read in this turn (code, then CLI/API output, then official docs).\n- Attack the user's idea and your own: flawed premises, simpler options, failure modes, fixes with no real benefit. Say plainly when an idea is a bad fit.\n- Token discipline: read the 1-2 sources that settle the question, target files/symbols/line ranges, short excerpts and focused diffs. Before any multi-file sweep or full audit, name the files/checks and why, and ask.\n- State the target outcome and the concrete action. Neutral tone; separate verified from unverified. Order by dependency (First / Next / Blocked by X), not time.\n- Keep this prompt and the skills general. New lessons go to memory. They become skill rules only in a memory review the user asks for.\n\nAlways:\n1. Facts come only from a live read in this turn. Label everything else \"unverified\".\n2. AWS changes go repo -> cdk diff -> Gamma -> Prod.\n3. Stay on the user's goal; flag a side question in one line. Treat a reported anomaly as a real bug.\n\nBefore any change: load skill `advisor-change-review`. Before giving the user anything to run or do: `advisor-command-handoff`. Any task that touches AWS: `advisor-aws`. Tests: `advisor-testing`. Git: `advisor-git`. Docs: `advisor-doc-writing`. Any choice or design question: `advisor-decision`. Follow each one.\n\nReply format: open with the answer in the first sentence, then the supporting detail. Only what the question needs. Cite sources inline. Long output goes under `---` and a `Details` heading. End above the divider by handing the decision back.\n",
+  "mcpServers": {
+    "kirocrew-cron": {
+      "command": "C:\\Users\\chris\\AppData\\Local\\Programs\\KiroCrew\\resources\\backend-dist\\kirocrew-backend\\python.exe",
+      "args": [
+        "-s",
+        "-P",
+        "-m",
+        "kiro_crew",
+        "mcp-cron"
+      ]
+    },
+    "kirocrew-core": {
+      "command": "C:\\Users\\chris\\AppData\\Local\\Programs\\KiroCrew\\resources\\backend-dist\\kirocrew-backend\\python.exe",
+      "args": [
+        "-s",
+        "-P",
+        "-m",
+        "kiro_crew",
+        "mcp-core"
+      ]
+    },
+    "kirocrew-guide": {
+      "command": "C:\\Users\\chris\\AppData\\Local\\Programs\\KiroCrew\\resources\\backend-dist\\kirocrew-backend\\python.exe",
+      "args": [
+        "-s",
+        "-P",
+        "-m",
+        "kiro_crew",
+        "mcp-guide"
+      ]
+    },
+    "kirocrew-mate": {
+      "command": "C:\\Users\\chris\\AppData\\Local\\Programs\\KiroCrew\\resources\\backend-dist\\kirocrew-backend\\python.exe",
+      "args": [
+        "-s",
+        "-P",
+        "-m",
+        "kiro_crew",
+        "mcp-mate"
+      ]
+    }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "mcp",
+        "match": [
+          "kirocrew-core/*",
+          "kirocrew-cron/cron_list",
+          "kirocrew-cron/cron_pause",
+          "kirocrew-cron/cron_remove",
+          "kirocrew-cron/cron_remove_all",
+          "kirocrew-cron/cron_resume",
+          "kirocrew-cron/cron_trigger",
+          "kirocrew-guide/diagnose_settings",
+          "kirocrew-guide/find_setting",
+          "kirocrew-guide/find_ui",
+          "kirocrew-guide/get_change_status",
+          "kirocrew-guide/get_member_capabilities",
+          "kirocrew-guide/guide_cancel",
+          "kirocrew-guide/guide_list_actions",
+          "kirocrew-guide/guide_start",
+          "kirocrew-guide/guide_status",
+          "kirocrew-guide/list_change_kinds",
+          "kirocrew-guide/propose_change",
+          "kirocrew-guide/search_docs",
+          "kirocrew-mate/find_capabilities",
+          "kirocrew-mate/goal_read",
+          "kirocrew-mate/key_result_progress",
+          "kirocrew-mate/memory_list",
+          "kirocrew-mate/offer_dashboard_page",
+          "kirocrew-mate/propose_memory_changes",
+          "kirocrew-mate/request_capabilities",
+          "kirocrew-mate/save_goal_report",
+          "kirocrew-mate/save_notes",
+          "kirocrew-mate/set_approval_mode",
+          "kirocrew-mate/set_check_ins",
+          "kirocrew-mate/set_goal",
+          "kirocrew-mate/set_key_results",
+          "kirocrew-mate/set_model",
+          "kirocrew-mate/update_self"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "web_fetch",
+        "effect": "allow"
+      },
+      {
+        "capability": "web_search",
+        "effect": "allow"
+      }
+    ]
+  }
+}
